@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MEC360 — Finance Operations</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <section id="login-view" class="login-view" hidden>
+    <div class="login-card">
+      <div class="brand dark"><span></span>MEC360</div>
+      <h1>Finance operations</h1>
+      <p>Sign in to investigate and resolve financial exceptions.</p>
+      <form id="login-form">
+        <label>Employee username<input name="username" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Sign in</button>
+        <div id="login-error" class="error" role="alert"></div>
+      </form>
+      <p class="small muted">Local synthetic lab · Initial accounts are provided in <code>data/product/initial-credentials.txt</code>.</p>
+    </div>
+  </section>
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span></span>MEC360</div>
+      <nav aria-label="Workspace navigation">
+        <button data-page="worklist" class="nav active"><span aria-hidden="true">☷</span> Worklist</button>
+        <button data-page="reviews" class="nav"><span aria-hidden="true">✓</span> Reviews</button>
+        <button data-page="assistant" class="nav"><span aria-hidden="true">◉</span> Assistant</button>
+        <a class="nav" href="http://127.0.0.1:3001" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▥</span> Analytics ↗</a>
+        <button data-page="help" class="nav"><span aria-hidden="true">?</span> Help</button>
+      </nav>
+      <div class="sidebar-bottom"><div id="identity" class="identity"></div><button id="logout" class="nav">Sign out</button></div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><h1 id="page-title">Exception worklist</h1><p id="page-description">Reconciliation exceptions requiring investigation and resolution.</p></div>
+        <div class="header-actions">
+          <label class="date-label">Business date <select id="date-select" aria-label="Business date"></select></label>
+          <button id="refresh" class="outline">Refresh</button>
+        </div>
+      </header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="list-page">
+        <div class="metrics" id="metrics"></div>
+        <div class="readiness" id="readiness"></div>
+        <div class="split">
+          <section class="list-panel" aria-label="Exception cases">
+            <div class="filters">
+              <input id="search" type="search" placeholder="Search obligation or case ID…" aria-label="Search cases">
+              <select id="priority" aria-label="Priority"><option value="">Priority: All</option><option>HIGH</option><option>MEDIUM</option></select>
+              <select id="team" aria-label="Assigned team"><option value="">Team: All</option></select>
+              <select id="state" aria-label="Case state"><option value="">Status: All</option><option>OPEN</option><option>IN_PROGRESS</option><option>AWAITING_VERIFICATION</option><option>READY_TO_CLOSE</option><option>CLOSED</option></select>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>Obligation</th><th>Priority</th><th>Team</th><th>Status</th><th>Due</th></tr></thead><tbody id="case-rows"></tbody></table></div>
+            <div id="empty" class="empty" hidden></div>
+            <div class="pagination"><span id="page-count"></span><div><button id="previous" aria-label="Previous page">‹</button><span id="page-number"></span><button id="next" aria-label="Next page">›</button></div></div>
+          </section>
+          <section class="detail-panel" id="detail" aria-label="Investigation detail">
+            <div id="detail-empty" class="empty">Select a case to inspect its verified financial evidence.</div>
+            <div id="detail-content" hidden></div>
+          </section>
+        </div>
+      </section>
+      <section id="assistant-page" class="assistant-panel" hidden>
+        <div class="assistant-head"><h2>Ask MEC360</h2><p>Evidence-grounded, deterministic answers. For broader SQL analysis, use Metabase.</p><div id="assistant-context"></div></div>
+        <div class="questions"><button data-question="How many open cases?">Open cases</button><button data-question="Which cases are high priority?">High priority</button><button data-question="Which teams own cases?">Team ownership</button><button data-question="What cases are overdue?">Overdue cases</button><button data-question="Explain the selected case">Explain selected case</button></div>
+        <div id="messages" aria-live="polite"></div>
+        <form id="ask-form"><input id="question" maxlength="500" required placeholder="Ask about open cases, overdue work or a selected obligation" aria-label="Ask MEC360"><button class="primary">Ask</button></form>
+      </section>
+      <section id="help-page" class="help-panel" hidden>
+        <h2>Daily operating guide</h2>
+        <ol><li>Choose the business date. Verify the retained publication and watchdog freshness independently.</li><li>Filter the worklist by priority, team or status. Select an obligation to see evidence, rule suggestions and available RCA.</li><li>Start investigation, reassign or record an audit note. Submit investigation when ready for verification.</li><li>When a later verified publication clears the same obligation, request independent review. A different reviewer must approve closure or reject the request. Any case change invalidates an outstanding review request.</li><li>Use Metabase for ad hoc queries, financial trends and wider analysis.</li></ol>
+        <h2>Financial definitions</h2><dl><dt>Obligation</dt><dd>A stable financial responsibility; one order may contain multiple obligations.</dd><dt>Expected / invoiced / posted</dt><dd>Signed INR amounts from the verified finding. Missing values remain missing. Positive invoice gap means expected minus invoiced.</dd><dt>Case state</dt><dd>Open → In progress → Awaiting verification → Ready to close → Closed. Evidence that disappears is not proof of resolution.</dd><dt>RCA</dt><dd>Rule suggestions and completed Gemini assessments are advisory. An incomplete report does not eliminate an exception.</dd><dt>Data readiness</dt><dd>Retained verified evidence does not prove the warehouse is currently reachable.</dd></dl>
+        <h2>Roles</h2><p>Analyst: investigation and review submission. Reviewer: independent approval or rejection. Manager: both, never own approval. Engineer: read-only. Local synthetic accounts are not organizational SSO; local administrators retain filesystem access.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

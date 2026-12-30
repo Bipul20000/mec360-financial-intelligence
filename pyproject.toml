@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mec360"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi==0.129.0", "uvicorn==0.41.0", "httpx==0.28.1", "pydantic==2.12.5", "python-dotenv==1.2.1", "psutil==7.0.0"]
+
+[project.optional-dependencies]
+dev = ["packaging==24.2", "pytest==9.0.2", "ruff==0.15.17", "pyarrow==19.0.1"]
+cloud = ["google-cloud-bigquery==3.47.2", "pyarrow==19.0.1", "google-auth==2.50.0", "requests==2.32.3"]
+spark = ["pyspark==4.1.1", "pyarrow==19.0.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--import-mode=importlib -ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.setuptools.package-data]
+mec360 = ["product_web/*.html", "product_web/*.css", "product_web/*.js"]

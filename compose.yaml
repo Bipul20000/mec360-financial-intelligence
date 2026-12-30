@@ -1,0 +1,36 @@
+name: mec360
+services:
+  metabase-db:
+    restart: unless-stopped
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: metabase
+      POSTGRES_USER: metabase
+      POSTGRES_PASSWORD: ${MEC360_METABASE_DB_PASSWORD:?Set a local database password}
+    volumes:
+      - metabase-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U metabase -d metabase"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+  metabase:
+    restart: unless-stopped
+    image: metabase/metabase:v0.65.10
+    depends_on:
+      metabase-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: metabase
+      MB_DB_PORT: 5432
+      MB_DB_USER: metabase
+      MB_DB_PASS: ${MEC360_METABASE_DB_PASSWORD:?Set a local database password}
+      MB_DB_HOST: metabase-db
+      JAVA_OPTS: "-Xmx768m"
+    mem_limit: 1536m
+volumes:
+  metabase-db:
